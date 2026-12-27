@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title>ИДО · Журнал изменений</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" th:href="@{/admin.css}">
+  <style>
+    code {overflow-wrap:anywhere;white-space:pre-wrap}
+    td {vertical-align:top}
+    td:first-child {white-space:nowrap}
+    .letter {border-top:1px solid #e9edf3;padding:16px 22px;overflow-wrap:anywhere}
+    .letter p {margin:6px 0}
+    .letter small {color:#566b83}
+  </style>
+</head>
+<body>
+  <aside>
+    <a class="brand" href="/">ИДО</a>
+    <nav aria-label="Разделы">
+      <a href="/">← Обзор</a>
+      <a href="/#order">Приказы</a>
+      <small>Система</small>
+      <a class="active" href="/journal">Журнал изменений</a>
+      <a href="#mail" th:if="${letters != null}">Письма</a>
+      <a href="/api/programs?format=html">REST API ↗</a>
+    </nav>
+    <small>Институт дополнительного образования</small>
+  </aside>
+  <main>
+    <div class="top">
+      <h1>Журнал изменений</h1>
+      <a class="outline" href="/journal">Обновить</a>
+    </div>
+    <section>
+      <h2>Последние изменения</h2>
+      <p class="empty" th:if="${entries.empty}">Изменений пока нет. Создайте запись или проведите приказ и обновите журнал.</p>
+      <div class="scroll" th:unless="${entries.empty}">
+        <table>
+          <thead><tr><th>Дата и время</th><th>Операция</th><th>Сущность</th><th>Значения полей</th></tr></thead>
+          <tbody>
+            <tr th:each="e : ${entries}">
+              <td th:text="${e.time}"></td>
+              <td>
+                <span th:switch="${e.operation}">
+                  <span th:case="'INSERT'" class="tag ACTIVE">Добавление</span>
+                  <span th:case="'UPDATE'" class="tag PENDING">Изменение</span>
+                  <span th:case="'DELETE'" class="tag EXPELLED">Удаление</span>
+                </span>
+              </td>
+              <td><strong th:text="|${e.entity} № ${e.id}|"></strong>
+                <div th:if="${e.notified}"><small>Письмо отправлено</small></div>
+              </td>
+              <td><code th:text="${e.details}"></code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section id="mail" th:if="${letters != null}">
+      <h2>Локальная почта</h2>
+      <div class="tools">Здесь видны письма текущего запуска. Внешняя доставка отключена.</div>
+      <div class="letter" th:each="letter : ${letters}">
+        <strong th:text="${letter.subject}"></strong>
+        <p th:text="${letter.body}"></p>
+        <small th:text="|Получатели — ${letter.recipients}|"></small>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
